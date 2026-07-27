@@ -1,0 +1,78 @@
+run_name: rtve_urchade_multi_v21
+seed: 3407
+data_seed: 3407
+output_dir: models/rtve_urchade_multi_v21
+
+model:
+  name_or_path: urchade/gliner_multi-v2.1
+  cache_dir: .cache/huggingface
+
+labels:
+  - Person
+  - Facility
+  - Organization
+  - Location
+  - Product
+  - Event
+  - Date
+
+data:
+  train_path: datasets/train_database_fixed.json
+  validation_path: null
+  validation_ratio: 0.08
+  add_label_metadata: true
+
+training:
+  per_device_train_batch_size: 8
+  per_device_eval_batch_size: 16
+  gradient_accumulation_steps: 4
+  learning_rate: 0.00001
+  others_lr: 0.00005
+  weight_decay: 0.01
+  others_weight_decay: 0.01
+  warmup_ratio: 0.1
+  lr_scheduler_type: cosine
+  optim: adamw_torch
+  max_grad_norm: 1.0
+  num_train_epochs: 6
+  max_steps: -1
+  eval_strategy: steps
+  eval_steps: 250
+  save_strategy: steps
+  save_steps: 250
+  save_total_limit: 5
+  load_best_model_at_end: true
+  metric_for_best_model: eval_loss
+  greater_is_better: false
+  focal_loss_alpha: 0.75
+  focal_loss_gamma: 2.0
+  focal_loss_prob_margin: 0.0
+  label_smoothing: 0.02
+  loss_reduction: sum
+  negatives: 1.0
+  masking: global
+  mixed_precision: auto
+  tf32: true
+  gradient_checkpointing: false
+  dataloader_num_workers: 2
+  dataloader_pin_memory: true
+  logging_strategy: steps
+  logging_steps: 25
+  report_to:
+    - tensorboard
+
+early_stopping:
+  enabled: true
+  patience: 6
+  threshold: 0.0005
+
+runtime:
+  cuda_visible_devices: "0"
+  tokenizers_parallelism: false
+  deterministic: false
+  allow_tf32: true
+
+logging:
+  level: INFO
+  dir: logs
+  tensorboard_dir: logs/tensorboard

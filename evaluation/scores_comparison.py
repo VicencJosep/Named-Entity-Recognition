@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-import sys
 import json
 from pathlib import Path
 
-# Ajusta esta ruta si ejecutas desde otro lugar
-sys.path.append("/media/ugiat/dd2/projects/guillecade/NER")
-
-from evaluation.ner_predictor import load_gliner_model
+try:
+    from evaluation.ner_predictor import load_gliner_model
+except ImportError:
+    from ner_predictor import load_gliner_model
 
 PHRASE = (
     "Me llamo Guillem. Hola, ¿qué tal? Muy buenos días. Bienvenidos al canal 24 horas. Les vamos a acompañar en directo si no podía ser de otra manera. Vamos a estar pendientes del temporal de lluvia en Andalucía. Se sigue buscando a la mujer que desaparecía ayer mientras la crecida de los ríos ha obligado a desalojar a miles de personas. La alerta se mantiene en Andalucía y se activa en el norte de Extremadura. Y esta que ven es una de las imágenes del día a consecuencia de este temporal, un desprendimiento en la Giralda de Sevilla."
@@ -14,10 +13,10 @@ PHRASE = (
 )
 
 MODEL_PATHS = [
-    "/media/ugiat/dd2/projects/guillecade/NER/train/GLiNER/models_5/checkpoint-1123",    
-    "/media/ugiat/dd2/projects/guillecade/NER/models/train_after_eval_3",
-    "/media/ugiat/dd2/projects/guillecade/NER/models/trained_model_v3",
-
+    "models/train_after_eval_3",
+    "models/trained_model_v3",
+    "models/rtve_sauerkraut_gliner",
+    "models/rtve_urchade_multi_v21",
 ]
 
 LABELS = ['Person', 'Facility', 'Organization', 'Location', 'Product', 'Event', 'Date']
@@ -28,10 +27,14 @@ OUTPUT_DIR.mkdir(exist_ok=True)
 
 def safe_load_model(path):
     try:
-        model = load_gliner_model(path, device_id=0)
+        model = load_gliner_model(resolve_model_path(path), device_id=0)
         return model, None
     except Exception as e:
         return None, str(e)
+
+def resolve_model_path(path):
+    candidate = Path(__file__).resolve().parents[1] / path
+    return str(candidate if candidate.exists() else path)
 
 def predict_entities_for_model(model, phrase, labels, threshold=0.3):
     try:
@@ -75,7 +78,7 @@ def main():
     comparison = {}
     for model_name, info in results.items():
         for e in info.get("entities", []):
-            key = (e["text"], e["label"])
+            key = f"{e['text']} [{e['label']}]"
             if key not in comparison:
                 comparison[key] = {}
             comparison[key][model_name] = e.get("score")
@@ -83,12 +86,12 @@ def main():
     # Mostrar tabla resumida
     model_names = [Path(p).name for p in MODEL_PATHS]
     print("\nResumen comparativo (text | label | score per model):")
-    for (text, label), scores in comparison.items():
+    for key, scores in comparison.items():
         scores_line = " | ".join(
             f"{mn}: {scores.get(mn, '—'):.4f}" if isinstance(scores.get(mn), (float, int)) else f"{mn}: {scores.get(mn, '—')}"
             for mn in model_names
         )
-        print(f"- {text} [{label}] -> {scores_line}")
+        print(f"- {key} -> {scores_line}")
 
     # Guardar JSON de salida
     out_file = OUTPUT_DIR / "phrase_models_comparison.json"

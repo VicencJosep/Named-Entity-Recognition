@@ -3,3 +3,8 @@ evaluation/ground_truths/
 models/
 temp/
 trash/
+logs/
+predictions/
+.cache/
+__pycache__/
+*.py[cod]
