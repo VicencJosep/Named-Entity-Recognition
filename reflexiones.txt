@@ -1,0 +1,35 @@
+- NER (GLiNER)
+
+Es troba a la següent ruta:
+
+/media/ugiat/dd2/projects/guillecade/NER/ (mint, virtual env: test-Bruno)
+
+Arxius importants:
+
+Per evaulation:
+
+/media/ugiat/dd2/projects/guillecade/NER/evaluation/scores_comparison.py
+/media/ugiat/dd2/projects/guillecade/NER/evaluation/multi_model_evaluator.py
+
+El primer arxiu és important per comparar els scores de diferents models. Més important que el segon, atès que vaig estar força temps creient que els models que anava entrenant funcionaven bé per les mètriques però el score era bastant fluixet.
+El segon arxiu, s'utilitza per treure precisió, recall i f1 i comparar amb diferents models. La típica foto que posava a les presentacions.
+
+Aquest dataset és el generat a partir de dades sintètiques. Podria ser millor, però també pitjor. Crec que entrenar amb dades sintètiques baixa una mica el score.
+
+/media/ugiat/dd2/projects/guillecade/NER/evaluation/train_database_fixed.json
+
+Ground truths:
+
+/media/ugiat/dd2/projects/guillecade/NER/train/GLiNER/eval_4.json (etiquetat pel serrano, guillem i cia a mà)
+/media/ugiat/dd2/projects/guillecade/NER/evaluation/dataset_diluns.json (dades sintètiques i força gran)
+/media/ugiat/dd2/projects/guillecade/NER/evaluation/gt_sintetic_cleaned_v3.json (dades sintètiques, petitet però també precís)
+
+Fitxer d'entrenament:
+
+/media/ugiat/dd2/projects/guillecade/NER/train/GLiNER/ugiat_train.py
+
+La resta de fitxers són proves que he anat fent. També hi ha un munt d'arxius que he "heretat", no sé que són la gran part.
+
+Finalment, hi ha el fitxer de generar entrades al dataset amb dades sintètiques. El virtual env i servidor és el mateix que a la resta d'arxius de NER.
+
+/media/ugiat/dd2/projects/Bruno/ner_structured/generate_continuous.py
